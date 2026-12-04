@@ -1,0 +1,157 @@
+{% macro reading(section, key, unit='', field='') -%}
+    {%- set value = panel[section].get(key) -%}
+    {%- if field and value is not none %}{% set value = value.get(field) %}{% endif -%}
+    <span data-section="{{ section }}" data-key="{{ key }}" data-unit="{{ unit }}" data-field="{{ field }}">{{ value ~ unit if value is not none else '–' }}</span>
+{%- endmacro %}
+{% macro sensor(name, status_key, fields) -%}
+    {% set status = (panel.sensoren.get(status_key) or '')|lower if database.state == 'ok' else '' %}
+    {% set color = 'online' if status == 'online' else 'offline' if status == 'offline' else 'unknown' %}
+    {% set label = 'Status unbekannt' if color == 'unknown' else color %}
+    <div class="sensor-box">
+        <div class="sensor-name">{{ name }}
+            <span data-sensor="{{ status_key }}" class="sensor-status-dot sensor-{{ color }}"
+                  role="img" aria-label="{{ label }}" title="{{ label }}"></span>
+        </div>
+        {% for label, alias, unit in fields %}
+        <div class="sensor-value">{{ label }}: {{ reading('sensoren', alias, unit) }}</div>
+        {% endfor %}
+    </div>
+{%- endmacro %}
+{% macro grafana(title, dashboard, panel_id, period) -%}
+    <iframe src="{{ grafana_url }}/d-solo/{{ dashboard }}?orgId=1&amp;panelId={{ panel_id }}&amp;from=now-{{ period }}&amp;to=now&amp;timezone=browser&amp;refresh=1m&amp;theme=dark"
+            title="{{ title }}" scrolling="no" allowfullscreen></iframe>
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/swiper-bundle.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script defer src="{{ url_for('static', filename='js/swiper-bundle.min.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/panel.js') }}"></script>
+</head>
+<body>
+<div id="clock" class="clock" hidden></div>
+<div id="db-status" role="status" data-updated-at="{{ database.updated_at or '' }}"
+     {% if not database.message %}hidden{% endif %}>{{ database.message }}</div>
+
+<main class="swiper">
+    <div class="swiper-wrapper">
+        <section class="swiper-slide startpage-slide">
+            <div class="card">
+                <div class="startpage-time">
+                    <div id="startpage-clock" class="time-display">--:--:--</div>
+                    <div id="startpage-day" class="day-display">–</div>
+                    <div id="startpage-date" class="date-display">–</div>
+                </div>
+                <div class="startpage-grid">
+                    <div class="startpage-box">
+                        <div class="box-title"><span class="emoji" aria-hidden="true">☀️</span> PV-Gesamt</div>
+                        <div class="box-value">{{ reading('startpage', 'PV_gesamt', ' kW') }}</div>
+                        <div class="box-sub battery">Batterie:<br>{{ reading('startpage', 'SolarSOC', '%') }}</div>
+                    </div>
+                    <div class="startpage-box">
+                        <div class="box-title"><span class="emoji" aria-hidden="true">🌦</span> Aktuelles Wetter</div>
+                        <div class="box-value">{{ reading('startpage', 'WetterStatusAktuell') }}</div>
+                        <div class="box-sub">Temperatur: {{ reading('startpage', 'TemperaturMomentan', ' °C') }}</div>
+                    </div>
+                    <div class="startpage-box">
+                        <div class="box-title"><span class="emoji" aria-hidden="true">⛽</span> Günstigste Tankstelle</div>
+                        <div class="box-value">{{ reading('startpage', 'Cheapest_Name') }}</div>
+                        <div class="box-sub">Diesel: {{ reading('startpage', 'Cheapest_Diesel', ' €/L') }}</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="swiper-slide wetter-slide">
+            <div class="card">
+                <h1><span class="emoji" aria-hidden="true">🌤</span> Wetter</h1>
+                <div class="wetter-container">
+                    {% for day in ('Heute', 'Morgen') %}
+                    <div class="wetter-frame">
+                        <div class="frame-title">Wetter {{ day }}</div>
+                        {% if day == 'Heute' %}
+                        <div class="frame-item">Aktuell: {{ reading('wetter', 'WetterStatusAktuell') }}</div>
+                        <div class="frame-item">Momentane Temperatur: {{ reading('wetter', 'TemperaturMomentan', ' °C') }}</div>
+                        {% endif %}
+                        <div class="frame-item">Tiefsttemperatur {{ day|lower }}: {{ reading('wetter', 'TemperaturMinimal' ~ day, ' °C') }}</div>
+                        <div class="frame-item">Höchsttemperatur {{ day|lower }}: {{ reading('wetter', 'TemperaturMaximal' ~ day, ' °C') }}</div>
+                        <div class="frame-item"><span class="emoji" aria-hidden="true">🌅</span> Sonnenaufgang: {{ reading('wetter', 'Sonnenaufgang' ~ day) }}</div>
+                        <div class="frame-item"><span class="emoji" aria-hidden="true">🌇</span> Sonnenuntergang: {{ reading('wetter', 'Sonnenuntergang' ~ day) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="swiper-slide sensor-slide">
+            <div class="card">
+                <h1>Sensoren</h1>
+                <div class="sensor-layout">
+                    <div class="sensor-left-column">
+                        {{ sensor('Carport', 'SensorStatusSchuppen', [('Temperatur', 'TemperaturSchuppen', ' °C')]) }}
+                        {{ sensor('Terrasse', 'StatusSensorTerasse', [('Temperatur', 'TemperaturTerasse', ' °C')]) }}
+                    </div>
+                    {% for room in ('Wohnzimmer', 'Waschkeller') %}
+                    {{ sensor(room, 'SensorStatus' ~ room, [
+                        ('Temperatur', 'Temperatur' ~ room, ' °C'),
+                        ('Luftfeuchtigkeit', 'Luftfeuchtigkeit' ~ room, ' %'),
+                        ('Luftdruck', 'Luftdruck' ~ room, ' hPa')]) }}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="swiper-slide sprit-slide">
+            <div class="card">
+                <h1><span class="emoji" aria-hidden="true">⛽</span> Spritpreise</h1>
+                <div class="sprit-grid">
+                    {% for station, fuels in stations.items() %}
+                    <div class="station-box">
+                        <div class="station-name">{{ station }}</div>
+                        {% for fuel, alias in fuels.items() %}
+                        <div class="fuel">{{ fuel }}: {{ reading('sprit', alias, ' €/L', 'preis') }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="swiper-slide solar-slide">
+            <div class="grafana-container">
+                {{ grafana('Solar Flow Dashboard', 'admsgz9/solar-flow-custom-test', 1, '5m') }}
+            </div>
+        </section>
+        <section class="swiper-slide temperatur-slide">
+            <div class="temperatur-grafana-container">
+                <div class="temperatur-gauges">{{ grafana('Temperatur Gauges', 'adtpvfn/temperaturpanel', 2, '24h') }}</div>
+                <div class="temperatur-graphen">{{ grafana('Temperatur Graphen', 'adtpvfn/temperaturpanel', 1, '24h') }}</div>
+            </div>
+        </section>
+
+        <section class="swiper-slide service-slide">
+            <div class="card">
+                <h1><span class="emoji" aria-hidden="true">💻</span> Services</h1>
+                <div class="startpage-grid">
+                    {% for key, icon, title in [('KitchenOwl', '🍽', 'KitchenOwl'), ('Portainer', '🐳', 'Portainer'), ('PiHole', '🛡️', 'Pi-hole')] %}
+                    <div class="startpage-box" data-service="{{ key }}">
+                        <div class="box-title"><span class="emoji" aria-hidden="true">{{ icon }}</span> {{ title }}</div>
+                        <div class="box-value"><span class="emoji" aria-hidden="true">🔴</span> <span data-service-state>–</span></div>
+                        <div class="box-sub"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        <section class="swiper-slide">
+            <div class="card"><h1><span class="emoji" aria-hidden="true">📈</span> Aktien</h1><p>Demnächst...</p></div>
+        </section>
+    </div>
+    <div class="swiper-pagination"></div>
+</main>
+</body>
+</html>
