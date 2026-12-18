@@ -107,3 +107,22 @@ async function updateServices() {
 // Die erste Ansicht enthält bereits den serverseitig gelesenen Stand.
 setTimeout(updateDashboard, 6000);
 updateServices();
+
+async function updateCar() {
+    let car = {};
+    try {
+        car = await fetchJSON('/api/auto');
+    } catch {
+        // Keine alten Zustandsangaben bei einem Verbindungsfehler anzeigen.
+    }
+    document.querySelectorAll('[data-car]').forEach(node => {
+        const value = car[node.dataset.car];
+        node.textContent = typeof value === 'boolean' ? (value ? 'Ja' : 'Nein') : (value ?? '–');
+    });
+    setTimeout(updateCar, 30000);
+}
+updateCar();
+document.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') swiper.slideNext();
+    if (event.key === 'ArrowLeft') swiper.slidePrev();
+});

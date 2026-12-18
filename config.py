@@ -7,6 +7,17 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).with_name(".env"), override=False, interpolate=False)
 
+GRAFANA_PV_URL = os.getenv("GRAFANA_PV_URL", "").strip()
+GRAFANA_HEIZUNG_URL = os.getenv("GRAFANA_HEIZUNG_URL", "").strip()
+
+# Namen aus datapoints.name, Zuordnung zu den internen Schlüsseln.
+OUTDOOR_NAMES = {
+    "LuftfeuchtigkeitTerasse": os.getenv("TERRASSE_FEUCHTE", "LuftfeuchtigkeitTerasse"),
+    "LuftdruckTerasse": os.getenv("TERRASSE_DRUCK", "LuftdruckTerasse"),
+    "LuftfeuchtigkeitSchuppen": os.getenv("CARPORT_FEUCHTE", "LuftfeuchtigkeitSchuppen"),
+    "LuftdruckSchuppen": os.getenv("CARPORT_DRUCK", "LuftdruckSchuppen"),
+}
+
 GRAFANA_URL = os.getenv("GRAFANA_URL", "http://192.168.178.118:3000").rstrip("/")
 SERVICE_URLS = {
     "KitchenOwl": os.getenv("KITCHENOWL_URL", "http://192.168.178.118:32768/signin"),

@@ -1,0 +1,12 @@
+<section class="swiper-slide panel-center">
+    <div class="panel-grid">
+        <h2>Auto</h2>
+        {% for key, label in [('tank','Tankinhalt'), ('locked','Verschlossen?'),
+                              ('windows','Fensterstatus'), ('location','Standort')] %}
+        <div class="sensor-box">
+            <div class="sensor-name">{{ label }}</div>
+            <span data-car="{{ key }}">–</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>

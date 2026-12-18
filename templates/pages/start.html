@@ -1,0 +1,26 @@
+<section class="swiper-slide startpage-slide">
+    <div class="card">
+        <div class="startpage-time">
+            <div id="startpage-clock" class="time-display">--:--:--</div>
+            <div id="startpage-day" class="day-display">–</div>
+            <div id="startpage-date" class="date-display">–</div>
+        </div>
+        <div class="startpage-grid">
+            <div class="startpage-box">
+                <div class="box-title"><span class="emoji" aria-hidden="true">☀️</span> PV-Gesamt</div>
+                <div class="box-value">{{ reading('startpage', 'PV_gesamt', ' kW') }}</div>
+                <div class="box-sub battery">Batterie:<br>{{ reading('startpage', 'SolarSOC', '%') }}</div>
+            </div>
+            <div class="startpage-box">
+                <div class="box-title"><span class="emoji" aria-hidden="true">🌦</span> Aktuelles Wetter</div>
+                <div class="box-value">{{ reading('startpage', 'WetterStatusAktuell') }}</div>
+                <div class="box-sub">Temperatur: {{ reading('startpage', 'TemperaturMomentan', ' °C') }}</div>
+            </div>
+            <div class="startpage-box">
+                <div class="box-title"><span class="emoji" aria-hidden="true">⛽</span> Günstigste Tankstelle</div>
+                <div class="box-value">{{ reading('startpage', 'Cheapest_Name') }}</div>
+                <div class="box-sub">Diesel: {{ reading('startpage', 'Cheapest_Diesel', ' €/L') }}</div>
+            </div>
+        </div>
+    </div>
+</section>

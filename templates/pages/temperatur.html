@@ -1,0 +1,14 @@
+<section class="swiper-slide panel-center" aria-label="Temperaturen">
+    <div class="panel-grid">
+        <div>
+            <h2>Im Haus</h2>
+            {{ sensor('Wohnzimmer', 'SensorStatusWohnzimmer', 'Wohnzimmer') }}
+            {{ sensor('Waschkeller', 'SensorStatusWaschkeller', 'Waschkeller') }}
+        </div>
+        <div>
+            <h2>Außen</h2>
+            {{ sensor('Terrasse', 'StatusSensorTerasse', 'Terasse') }}
+            {{ sensor('Carport', 'SensorStatusSchuppen', 'Schuppen') }}
+        </div>
+    </div>
+</section>

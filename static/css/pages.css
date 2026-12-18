@@ -1,0 +1,28 @@
+.swiper-slide.panel-center, .panel-placeholder {
+    display: flex;
+    min-height: 100%;
+    text-align: center;
+}
+.panel-placeholder { flex-direction: column; justify-content: center; }
+.panel-placeholder code { color: #84d8ec; }
+.panel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2vw;
+    width: 94%;
+    margin: auto;
+    padding: 2rem 0;
+    font-size: clamp(14px, 2.5vw, 36px);
+}
+.panel-grid h2 { grid-column: 1 / -1; margin: 0 0 2vh; font-size: 1.35em; }
+.panel-grid .sensor-box {
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    padding: 2.8vh 1vw;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.panel-grid > div > .sensor-box + .sensor-box { margin-top: 3vh; }
+.panel-grid .sensor-name { font-size: 1.1em; margin-bottom: 1vh; }
+.panel-grid .climate-values span { white-space: nowrap; }

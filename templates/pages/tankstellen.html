@@ -1,0 +1,15 @@
+<section class="swiper-slide sprit-slide">
+    <div class="card">
+        <h1><span class="emoji" aria-hidden="true">⛽</span> Spritpreise</h1>
+        <div class="sprit-grid">
+            {% for station, fuels in stations.items() %}
+            <div class="station-box">
+                <div class="station-name">{{ station }}</div>
+                {% for fuel, alias in fuels.items() %}
+                <div class="fuel">{{ fuel }}: {{ reading('sprit', alias, ' €/L', 'preis') }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

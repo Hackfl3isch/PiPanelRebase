@@ -6,7 +6,8 @@ from threading import Thread
 import requests
 from flask import Flask, jsonify, render_template
 
-from config import EVCC_ENABLED, GRAFANA_URL, SERVICE_URLS
+from car import get_car_data
+from config import EVCC_ENABLED, GRAFANA_URL, GRAFANA_PV_URL, GRAFANA_HEIZUNG_URL, SERVICE_URLS
 from evcc import control_loop
 from panel_data import STATIONS, MeasurementStore
 
@@ -20,6 +21,7 @@ def index():
     return render_template(
         "index.html", panel=snapshot.panel, database=snapshot.database_status(),
         stations=STATIONS, grafana_url=GRAFANA_URL,
+        grafana_pv_url=GRAFANA_PV_URL, grafana_heizung_url=GRAFANA_HEIZUNG_URL,
     )
 
 
@@ -59,6 +61,13 @@ def api_scriptable():
         "sensoren": panel["sensoren"],
         "aktualisiert": snapshot.timestamp,
     }, snapshot)
+
+
+@app.get("/api/auto")
+def api_auto():
+    response = jsonify(get_car_data())
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/api/services")

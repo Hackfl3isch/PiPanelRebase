@@ -10,7 +10,7 @@ from typing import Optional
 
 import mysql.connector
 
-from config import DatabaseConfigError, database_options
+from config import OUTDOOR_NAMES, DatabaseConfigError, database_options
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +23,7 @@ SUN_TIMES = (
 )
 SOLAR_POWER = ("PV_Ost", "PV_West", "EnergiebedarfHaus")
 SENSOR_NUMBERS = (
+    *OUTDOOR_NAMES,
     "TemperaturSchuppen", "TemperaturTerasse", "TemperaturWohnzimmer",
     "LuftfeuchtigkeitWohnzimmer", "LuftdruckWohnzimmer", "AußentemperaturWärmepumpe",
     "StartsWärmepumpe", "StundenLaufzeitWärmepumpe", "TemperaturWasser",
@@ -60,7 +61,8 @@ def read_values():
                 )
                 ORDER BY t.ts DESC LIMIT 1
             )"""
-            cursor.execute("SELECT " + ", ".join([latest] * len(aliases)), aliases)
+            names = tuple(OUTDOOR_NAMES.get(key, key) for key in aliases)
+            cursor.execute("SELECT " + ", ".join([latest] * len(aliases)), names)
             for alias, value in zip(aliases, cursor.fetchone()):
                 if value is not None:
                     values[alias] = value

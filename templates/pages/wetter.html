@@ -1,0 +1,20 @@
+<section class="swiper-slide wetter-slide">
+    <div class="card">
+        <h1><span class="emoji" aria-hidden="true">🌤</span> Wetter</h1>
+        <div class="wetter-container">
+            {% for day in ('Heute', 'Morgen') %}
+            <div class="wetter-frame">
+                <div class="frame-title">Wetter {{ day }}</div>
+                {% if day == 'Heute' %}
+                <div class="frame-item">Aktuell: {{ reading('wetter', 'WetterStatusAktuell') }}</div>
+                <div class="frame-item">Momentane Temperatur: {{ reading('wetter', 'TemperaturMomentan', ' °C') }}</div>
+                {% endif %}
+                <div class="frame-item">Tiefsttemperatur {{ day|lower }}: {{ reading('wetter', 'TemperaturMinimal' ~ day, ' °C') }}</div>
+                <div class="frame-item">Höchsttemperatur {{ day|lower }}: {{ reading('wetter', 'TemperaturMaximal' ~ day, ' °C') }}</div>
+                <div class="frame-item"><span class="emoji" aria-hidden="true">🌅</span> Sonnenaufgang: {{ reading('wetter', 'Sonnenaufgang' ~ day) }}</div>
+                <div class="frame-item"><span class="emoji" aria-hidden="true">🌇</span> Sonnenuntergang: {{ reading('wetter', 'Sonnenuntergang' ~ day) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

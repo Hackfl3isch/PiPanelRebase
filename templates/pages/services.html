@@ -1,0 +1,14 @@
+<section class="swiper-slide service-slide">
+    <div class="card">
+        <h1><span class="emoji" aria-hidden="true">💻</span> Services</h1>
+        <div class="startpage-grid">
+            {% for key, icon, title in [('KitchenOwl', '🍽', 'KitchenOwl'), ('Portainer', '🐳', 'Portainer'), ('PiHole', '🛡️', 'Pi-hole')] %}
+            <div class="startpage-box" data-service="{{ key }}">
+                <div class="box-title"><span class="emoji" aria-hidden="true">{{ icon }}</span> {{ title }}</div>
+                <div class="box-value"><span class="emoji" aria-hidden="true">🔴</span> <span data-service-state>–</span></div>
+                <div class="box-sub"></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
